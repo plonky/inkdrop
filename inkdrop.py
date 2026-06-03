@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
+
 import argparse
 import os
 import subprocess
-import time
 import xml.etree.ElementTree as ET
 import zipfile
 
@@ -14,9 +14,9 @@ HOSTNAME = 'sarenity'
 VALID_GENRES=["nonfiction", "fiction"]
 
 parser = argparse.ArgumentParser(
-                    prog="kavita-push",
+                    prog="inkdrop",
                     description="Edits metadata and pushes books to library servers",
-                    usage="kavita-push <flag> <file>",
+                    usage="inkdrop <flag> <file>",
         )
 
 parser.add_argument('-l', '--list', action='store_true', help="list available genres")
@@ -93,7 +93,8 @@ def populate_book_data(root):
             elif 'creator' in element.tag:
                 BOOK_DATA['author'] = element.text
             elif 'subject' in element.tag:
-                BOOK_DATA['tags'].append(element.text)
+                if element.text:
+                    BOOK_DATA['tags'].append(element.text)
             elif 'language' in element.tag:
                 BOOK_DATA['languages'].append(element.text)
 
@@ -239,8 +240,8 @@ def get_title_sort():
     if leading_word in PREFIXES:
         book_split = BOOK_DATA['title'].split()
         first_word = book_split.pop(0)
-        book_split.append(first_word)
-        BOOK_DATA['title sort'] = ', '.join(book_split)
+        BOOK_DATA['title sort'] = ' '.join(book_split)
+        BOOK_DATA['title sort'] += (', ' + first_word)
     else:
         BOOK_DATA['title sort'] = BOOK_DATA['title']
 
@@ -375,5 +376,8 @@ cmd(['ssh', 'sarenity', f'pct exec 109 -- rm "/tmp/{DIRECTORY}.tar.gz"'])
 
 cmd(['rm', '-rf', f'{DIRECTORY}', f'{DIRECTORY}.tar.gz'])
 
+cmd(['rm', f'{FILE_NAME}'])
+
 print(f'File transfer complete')
+
 
